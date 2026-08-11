@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToolsVerseHub — 363+ outils en ligne gratuits | PDF, Image, Vidéo, Dev, SEO</title>
+<meta name="description" content="ToolsVerseHub : 363+ outils gratuits. PDF, images, vidéos, QR code, SEO, Dev — 100% dans votre navigateur, sans installation, aucun fichier envoyé.">
+<meta name="keywords" content="outils en ligne gratuits, convertisseur PDF, compresseur image, QR code, outils SEO, outils développeur, base64, uuid, convertisseur vidéo">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="Ta1Z-mlEhZEizLDyQQB1t2vKZFXZJ6ZkjcSAmIoKaF4" />
+<meta property="og:title" content="ToolsVerseHub — 363+ outils gratuits en ligne">
+<meta property="og:description" content="PDF, images, vidéos, dev, SEO — tout dans votre navigateur.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://toolsversehub.netlify.app">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+
+<!-- Libs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<!-- Firebase (Auth uniquement — pour "Se connecter avec Google") -->
+<!-- Firebase (module moderne — pour "Se connecter avec Google") -->
+<script type="module" src="/js/firebase-auth.js"></script>
+<!-- Google AdSense — remplacer ca-pub-3688413628369065 -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3688413628369065" crossorigin="anonymous"></script>
+
+<!-- Styles originaux ToolsVerseHub -->
+<link rel="stylesheet" href="/css/toolcraft.css">
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   ToolsVerseHub v2 — Layout colonnes pubs + overrides
+   ═══════════════════════════════════════════════════════════ */
+
+/* Layout wrapper 3 colonnes : [pub | contenu | pub] */
+.tvh-layout {
+  display: grid;
+  grid-template-columns: 190px 1fr 190px;
+  max-width: 1440px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* Colonnes publicitaires sticky */
+.tvh-ad-col {
+  position: sticky;
+  top: 72px;
+  padding: 24px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  align-self: start;
+}
+
+.tvh-ad-slot {
+  width: 160px;
+  min-height: 600px;
+  background: var(--surface2);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.tvh-ad-label {
+  font-size: .62rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  padding: 6px;
+  position: absolute;
+  top: 6px;
+}
+
+/* Masquer pubs pour abonnés Premium */
+body.is-premium .tvh-ad-col {
+  display: none !important;
+}
+body.is-premium .tvh-layout {
+  grid-template-columns: 0 1fr 0;
+}
+
+/* Responsive : cacher pubs sous 1100px */
+@media (max-width: 1100px) {
+  .tvh-layout {
+    display: block;
+  }
+  .tvh-ad-col {
+    display: none;
+  }
+}
+
+
+/* Premium badge nav */
+#premium-badge {
+  display: none;
+  background: linear-gradient(135deg,#f59e0b,#ef4444);
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: .72rem;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CSS CRITIQUE INLINE — Modal Auth + Tarifs + Catégories
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Modal Auth — overlay fixe centré ── */
+#authModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  background: rgba(15,23,42,.6) !important;
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#authModal.open {
+  display: flex !important;
+}
+.auth-wrap {
+  background: var(--surface, #fff);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.25);
+  overflow: hidden;
+  animation: tvhAuthIn .25s ease;
+  position: relative;
+  z-index: 10000;
+}
+@keyframes tvhAuthIn {
+  from { opacity:0; transform:translateY(18px) scale(.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+.auth-screen { display:none; padding:28px; }
+.auth-screen.active { display:block; }
+.auth-hd { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }
+.auth-hd-l { display:flex; align-items:center; gap:12px; }
+.auth-hd-ic {
+  width:42px; height:42px; border-radius:12px;
+  background:linear-gradient(135deg,#0ea5e9,#8b5cf6);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; flex-shrink:0;
+}
+.auth-hd-t { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:var(--text,#0f172a); }
+.auth-hd-s { font-size:.82rem; color:var(--muted,#64748b); margin-top:2px; }
+.auth-tabs2 { display:flex; border-bottom:1px solid var(--border,#e2e8f0); margin-bottom:20px; }
+.auth-tab2 {
+  flex:1; padding:10px 8px; font-size:.88rem; font-weight:500;
+  cursor:pointer; border:none; background:none; color:var(--muted,#64748b);
+  border-bottom:2px solid transparent; transition:all .2s; margin-bottom:-1px;
+}
+.auth-tab2.active { color:var(--a,#0ea5e9); border-bottom-color:var(--a,#0ea5e9); }
+.soc-grid, .or-sep { display:none !important; }
+.auth-err-msg {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; background:rgba(239,68,68,.1);
+  color:#dc2626; border-radius:8px; font-size:.84rem; margin-bottom:10px;
+}
+.auth-err-msg.hidden { display:none; }
+.msg-dismiss { margin-left:auto; background:none; border:none; cursor:pointer; color:#dc2626; }
+.forgot-btn {
+  background:none; border:none; color:var(--muted,#64748b);
+  font-size:.82rem; cursor:pointer; text-align:right;
+  display:block; width:100%; padding:6px 0 12px; transition:color .2s;
+}
+.forgot-btn:hover { color:var(--a,#0ea5e9); }
+.pay-success { text-align:center; padding:10px 0; }
+.pay-success-ic { font-size:2.8rem; margin-bottom:12px; }
+.pay-success-t { font-family:'Syne',sans-serif; font-weight:800; font-size:1.4rem; margin-bottom:8px; }
+.pay-success-s { color:var(--muted,#64748b); font-size:.9rem; margin-bottom:20px; line-height:1.5; }
+
+/* ── Tarifs — centrage ── */
+
+.pg {
+  display:grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(260px,1fr)) !important;
+  gap:24px !important;
+  max-width:680px !important;
+  margin:28px auto 0 !important;
+}
+
+/* ── Catégories tabs — noms propres (pas cat.XXX) ── */
+.tab { white-space:nowrap; }
+
+/* ── Sous-section En développement ── */
+.tvh-dev-divider {
+  grid-column: 1 / -1;
+  margin: 40px 0 12px;
+  padding-top: 32px;
+  border-top: 2px dashed var(--border, #e2e8f0);
+}
+
+
+/* ── GRILLE OUTILS — CSS critique inline ── */
+.tg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.tc {
+  background: var(--surface, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 17px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.tc:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.1);
+  border-color: rgba(14,165,233,.3);
+}
+.ti {
+  width: 40px; height: 40px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+}
+.tn {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700; font-size: .84rem;
+  color: var(--text, #0f172a);
+}
+.td {
+  color: var(--muted, #64748b);
+  font-size: .74rem;
+  line-height: 1.5;
+  flex: 1;
+}
+.tt {
+  display: inline-block;
+  font-size: .63rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 100px;
+  letter-spacing: .04em; align-self: flex-start;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.tab {
+  padding: 5px 14px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border, #e2e8f0);
+  background: var(--surface, #f8fafc);
+  color: var(--muted, #64748b);
+  font-size: .8rem; font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.tab.active, .tab:hover {
+  background: var(--a, #0ea5e9);
+  color: #fff;
+  border-color: var(--a, #0ea5e9);
+}
+.sw { position: relative; margin-bottom: 18px; }
+.si-icon {
+  position: absolute; left: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted, #64748b);
+  pointer-events: none;
+}
+.si {
+  width: 100%;
+  padding: 12px 14px 12px 40px;
+  background: var(--input-bg, #fff);
+  border: 1.5px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  color: var(--text, #0f172a);
+  font-size: .92rem;
+  outline: none;
+}
+.si:focus { border-color: var(--a, #0ea5e9); }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">ToolsVerseHub</div>
+  <div class="nav-center">
+    <a href="#tools" onclick="closeAnyModal();setTimeout(()=>document.getElementById('tools').scrollIntoView({behavior:'smooth',block:'start'}),50)" data-i18n="nav.tools">Outils</a>
+    <a href="#" data-i18n="nav.api">API</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="toggleTheme()" id="theme-btn" title="Changer le thème">🌙</button>
+    <button class="nav-btn" id="lang-btn" onclick="toggleLang()" title="Changer la langue">🇫🇷 FR</button>
+    <button class="nav-btn nav-btn-primary" onclick="openAuthModal('auth')" data-i18n="nav.start">Commencer</button>
+    <button class="nav-profile-btn" id="profile-avatar" onclick="openProfile()" title="Mon profil">👤</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">✦ <span data-i18n="hero.badge">363+ outils fonctionnels dans votre navigateur</span></div>
+  <h1><span data-i18n="hero.title1">Vos fichiers,</span><br><span class="grad-text" data-i18n="hero.title2">sublimés.</span></h1>
+  <p class="hero-sub" data-i18n="hero.sub">Compressez, convertissez, améliorez — images, PDF, textes et plus. Sans installation, 100% local.</p>
+  <div class="hero-actions">
+    <a href="#tools" class="btn-hero">⚡ <span data-i18n="hero.cta1">Explorer les outils</span></a>
+  </div>
+  <div class="hero-stats">
+    <div><div class="sv">363+</div><div class="sl" data-i18n="stat.tools">Outils fonctionnels</div></div>
+    <div><div class="sv">100%</div><div class="sl" data-i18n="stat.local">Traitement local</div></div>
+    <div><div class="sv">0€</div><div class="sl" data-i18n="stat.free">Pour commencer</div></div>
+    <div><div class="sv">RGPD</div><div class="sl" data-i18n="stat.gdpr">Vos fichiers chez vous</div></div>
+  </div>
+</section>
+
+<!-- LAYOUT 3 COLONNES : PUB GAUCHE | CONTENU | PUB DROITE -->
+<div class="tvh-layout">
+
+  
+<aside class="tvh-ad-col" aria-label="Publicité">
+  <div class="tvh-ad-slot">
+    <span class="tvh-ad-label">Pub</span>
+    <ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"
+         data-ad-client="ca-pub-3688413628369065" data-ad-slot="1880081509"></ins>
+  </div>
+</aside>
+
+  <div class="tvh-main-col">
+    <!-- MAIN -->
+<div class="main">
+
+  <!-- FEATURED -->
+  <div class="st" data-i18n="sec.popular">✦ Populaires</div>
+  <div class="sh" data-i18n="sec.featured">Outils phares</div>
+  <div class="feat-grid" style="margin-top:18px">
+    <div class="fc" style="--fc-a:#0ea5e9;--fc-b:#8b5cf6" onclick="openTool('compress-img')">
+      <div class="fc-strip"></div><div class="fc-tag">Image</div>
+      <h3 data-i18n="t.compress-img">Compresser image</h3>
+      <p data-i18n="t.compress-img.d">Réduisez le poids de vos images sans perte visible de qualité.</p>
+      <div class="fc-arrow" data-i18n="feat.use">Utiliser →</div>
+    </div>
+    <div class="fc" style="--fc-a:#f97316;--fc-b:#ec4899" onclick="openTool('merge-pdf')">
+      <div class="fc-strip"></div><div class="fc-tag">PDF</div>
+      <h3 data-i18n="t.merge-pdf">Fusionner PDF</h3>
+      <p data-i18n="t.merge-pdf.d">Combinez plusieurs PDF en un seul document instantanément.</p>
+      <div class="fc-arrow" data-i18n="feat.use">Utiliser →</div>
+    </div>
+    <div class="fc" style="--fc-a:#10b981;--fc-b:#0ea5e9" onclick="openTool('csv-excel')">
+      <div class="fc-strip"></div><div class="fc-tag">Conversion</div>
+      <h3 data-i18n="t.csv-excel">CSV → Excel</h3>
+      <p data-i18n="t.csv-excel.d">Convertissez vos fichiers CSV en feuilles Excel (.xlsx).</p>
+      <div class="fc-arrow" data-i18n="feat.use">Utiliser →</div>
+    </div>
+    <div class="fc" style="--fc-a:#8b5cf6;--fc-b:#ec4899" onclick="openTool('gen-password')">
+      <div class="fc-strip"></div><div class="fc-tag">Sécurité</div>
+      <h3 data-i18n="t.gen-password">Mot de passe</h3>
+      <p data-i18n="t.gen-password.d">Générez des mots de passe ultra-sécurisés en un clic.</p>
+      <div class="fc-arrow" data-i18n="feat.use">Utiliser →</div>
+    </div>
+  </div>
+
+  <!-- TOOLS GRID -->
+  <div id="tools" style="scroll-margin-top:72px;margin-bottom:64px">
+    <div class="st" data-i18n="sec.alltag">✦ Boîte à outils</div>
+    <div class="sh" data-i18n="sec.all">Tous les outils</div>
+    <p class="ss" data-i18n="sec.all.sub">Aucun fichier envoyé sur un serveur — tout se traite dans votre navigateur.</p>
+    <div class="sw">
+      <svg class="si-icon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input class="si" id="searchInput" type="text" data-i18n-placeholder="search.placeholder" placeholder="Rechercher un outil…" oninput="debouncedSearch()">
+    </div>
+    <div class="tabs" id="tabsBar"></div>
+    <div class="tg" id="toolGrid"></div>
+  </div>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="fi">
+    <div class="fb">
+      <div class="logo">ToolsVerseHub</div>
+      <p data-i18n="footer.desc">Vos fichiers traités localement dans votre navigateur. Rapide, sécurisé, privé.</p>
+    </div>
+    <div class="fcol">
+      <h4>PDF</h4>
+      <a onclick="openTool('merge-pdf')" data-i18n="t.merge-pdf">Fusionner PDF</a>
+      <a onclick="openTool('split-pdf')" data-i18n="t.split-pdf">PDF Diviser</a>
+      <a onclick="openTool('compress-pdf')" data-i18n="t.compress-pdf">Compresser PDF</a>
+      <a onclick="openTool('watermark-pdf')" data-i18n="t.watermark-pdf">Filigrane PDF</a>
+    </div>
+    <div class="fcol">
+      <h4 data-i18n="cat.Image">Image</h4>
+      <a onclick="openTool('compress-img')" data-i18n="t.compress-img">Compresser image</a>
+      <a onclick="openTool('resize-img')" data-i18n="t.resize-img">Redimensionner</a>
+      <a onclick="openTool('convert-img')" data-i18n="t.convert-img">Convertir format</a>
+      <a onclick="openTool('palette')" data-i18n="t.palette">Palette couleurs</a>
+    </div>
+    <div class="fcol">
+      <h4 data-i18n="footer.company">Société</h4>
+      <a data-i18n="footer.about">À propos</a>
+      <a data-i18n="footer.privacy">Confidentialité</a>
+      <a data-i18n="footer.terms">Conditions</a>
+      <a data-i18n="footer.contact">Contact</a>
+    </div>
+  </div>
+  <div class="fbtm">
+    <span data-i18n="footer.copy">© 2026 ToolsVerseHub. Tous droits réservés.</span>
+    <span data-i18n="footer.local">🇫🇷 Traitement local · RGPD compliant</span>
+  </div>
+</footer>
+  </div>
+  </div><!-- /tvh-main-col -->
+
+  
+<aside class="tvh-ad-col" aria-label="Publicité">
+  <div class="tvh-ad-slot">
+    <span class="tvh-ad-label">Pub</span>
+    <ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"
+         data-ad-client="ca-pub-3688413628369065" data-ad-slot="6756737730"></ins>
+  </div>
+</aside>
+
+</div><!-- /tvh-layout -->
+
+<!-- MODAL -->
+<div id="modalOverlay" class="mo" onclick="moClick(event)">
+  <div class="mb">
+    <div class="mh">
+      <div class="mtr">
+        <div class="mic" id="mIcon"></div>
+        <div><div class="mt" id="mTitle"></div><div class="ms" id="mSub"></div></div>
+      </div>
+      <button class="mc" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbody" id="mBody"></div>
+  </div>
+</div>
+
+<!-- PROFILE SIDEBAR -->
+<div id="pOverlay" class="poverlay" onclick="closeProfile()"></div>
+<div id="pSidebar" class="psidebar">
+  <div class="psh">
+    <div class="psh-title" data-i18n="profile.title">Mon espace</div>
+    <button class="mc" onclick="closeProfile()">✕</button>
+  </div>
+  <div class="psbody" id="pSidebarBody"></div>
+</div>
+
+<div id="authModal" class="auth-mo" onclick="authMoClick(event)">
+  <div class="auth-wrap" id="authWrap">
+
+    <!-- ── SCREEN 1 : AUTH ── -->
+    <div class="auth-screen active" id="am-auth">
+      <div class="auth-hd">
+        <div class="auth-hd-l">
+          <div class="auth-hd-ic">🔐</div>
+          <div>
+            <div class="auth-hd-t" id="am-title">Bienvenue sur ToolsVerseHub</div>
+            <div class="auth-hd-s" id="am-sub">Connectez-vous ou créez un compte</div>
+          </div>
+        </div>
+        <button class="mc" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="auth-bd">
+        <div class="auth-tabs2">
+          <button class="auth-tab2 active" id="amt-login" onclick="amTab('login')">Connexion</button>
+          <button class="auth-tab2" id="amt-reg" onclick="amTab('reg')">Créer un compte</button>
+        </div>
+        <!-- Login form -->
+        <div id="am-form-login">
+          <div style="margin-bottom:14px">
+            <button type="button" class="bp soc-btn" style="width:100%;padding:10px;border-radius:8px;font-size:.82rem" onclick="amSocial('Google')">
+              <svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Google
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--muted);font-size:.75rem">
+            <div style="flex:1;height:1px;background:var(--border)"></div>ou<div style="flex:1;height:1px;background:var(--border)"></div>
+
+          </div>
+          <div class="cg"><div class="lbl">Email</div><input class="ifield" id="am-email" type="email" placeholder="vous@example.com" oninput="amClearErr()"></div>
+          <div class="cg"><div class="lbl" id="am-pwd-lbl">Mot de passe</div><input class="ifield" id="am-pwd" type="password" placeholder="••••••••" oninput="amClearErr()"></div>
+          <div id="am-err" class="auth-err-msg hidden"><span>✕</span><span id="am-err-txt">Erreur</span><button class="msg-dismiss" onclick="amClearErr()">✕</button></div>
+          <button class="forgot-btn" onclick="amForgot()">Mot de passe oublié ?</button>
+          <button class="btn-run" id="am-btn-login" onclick="amLogin()" style="margin-top:0">Continuer →</button>
+          <button class="btn-copy" onclick="amTab('reg')" style="margin-top:9px">Créer un compte</button>
+        </div>
+        <!-- Register form -->
+        <div id="am-form-reg" style="display:none">
+          <div style="margin-bottom:14px">
+            <button type="button" class="bp soc-btn" style="width:100%;padding:10px;border-radius:8px;font-size:.82rem" onclick="amSocial('Google')">
+              <svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Google
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--muted);font-size:.75rem">
+            <div style="flex:1;height:1px;background:var(--border)"></div>ou<div style="flex:1;height:1px;background:var(--border)"></div>
+          </div>
+          <div class="cg"><div class="lbl">Nom complet</div><input class="ifield" id="am-rname" type="text" placeholder="Jean Dupont" oninput="amClearErr()"></div>
+          <div class="cg"><div class="lbl">Email</div><input class="ifield" id="am-remail" type="email" placeholder="vous@example.com" oninput="amClearErr()"></div>
+          <div class="cg"><div class="lbl">Mot de passe</div><input class="ifield" id="am-rpwd" type="password" placeholder="8 caractères minimum" oninput="amClearErr()"></div>
+          <div id="am-rerr" class="auth-err-msg hidden"><span>✕</span><span id="am-rerr-txt">Erreur</span><button class="msg-dismiss" onclick="document.getElementById('am-rerr').classList.add('hidden')">✕</button></div>
+          <button class="btn-run" id="am-btn-reg" onclick="amRegister()" style="margin-top:14px">Créer mon compte →</button>
+          <button class="btn-copy" onclick="amTab('login')" style="margin-top:9px">J'ai déjà un compte</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS — ordre de chargement strict
+     1. tools-data.js   → TOOLS[] + T{}
+     2. app-core.js     → state, CATS, toutes les fonctions
+     3. tool-handlers.js→ TH{} (363 outils)
+     (firebase-auth.js est chargé en tant que module dans le <head>)
+     ═══════════════════════════════════════════════════════════ -->
+<script src="/js/tools-data.js"></script>
+<script src="/js/app-core.js"></script>
+<script src="/js/tool-handlers.js"></script>
+
+<script>
+/* ── Initialisation ──────────────────────────────────────────
+   Appelé après que tous les scripts ET le DOM sont prêts      */
+document.addEventListener('DOMContentLoaded', function init() {
+  // Thème sauvegardé
+  const savedTheme = localStorage.getItem('tc_theme') || 'light';
+  state.theme = savedTheme;
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  const tb = document.getElementById('theme-btn');
+  if (tb) tb.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+  // Langue sauvegardée
+  const savedLang = localStorage.getItem('tc_lang') || 'fr';
+  state.lang = savedLang;
+
+  // Mettre à jour bouton langue
+  const langBtn = document.getElementById('lang-btn');
+  if (langBtn) langBtn.textContent = savedLang === 'en' ? '\uD83C\uDDEC\uD83C\uDDE7 EN' : '\uD83C\uDDEB\uD83C\uDDF7 FR';
+
+  // Appliquer les traductions i18n (hero, nav, stats, footer...)
+  applyLang();
+
+  // Construire les tabs catégories + afficher les outils
+  renderTabs();
+  filterTools();
+
+  // Mettre à jour l'avatar si connecté
+  updateAvatar();
+
+  // AdSense push (seulement si pas premium)
+  if (localStorage.getItem('tc_premium') !== 'true') {
+    try {
+      (adsbygoogle = window.adsbygoogle || []).push({});
+      (adsbygoogle = window.adsbygoogle || []).push({});
+      (adsbygoogle = window.adsbygoogle || []).push({});
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    } catch(e) {}
+  } else {
+    document.body.classList.add('is-premium');
+  }
+});
+
+/* ── closeAnyModal — utilisé par les liens nav ──────────── */
+function closeAnyModal() {
+  closeModal();
+  closeProfile();
+  const am = document.getElementById('authModal');
+  if (am) am.style.display = 'none';
+}
+</script>
+
+</body>
+</html>
