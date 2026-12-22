@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://toolsversehub.netlify.app/sitemap.xml
-Sitemap: https://toolsversehub.netlify.app/sitemap-ressources.xml
