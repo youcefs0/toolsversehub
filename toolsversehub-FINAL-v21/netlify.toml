@@ -1,0 +1,171 @@
+# ════════════════════════════════════════════════════════════
+#  ToolsVerseHub — netlify.toml
+#  Deploy frontend on Netlify (free tier)
+# ════════════════════════════════════════════════════════════
+
+[build]
+  publish = "."
+  # No build command needed — pure HTML/CSS/JS
+
+# ── Fonctions serveur (abonnement Stripe en MODE TEST, droits, synchronisation) ──
+# Écrites sans aucune dépendance npm : rien à installer. Les secrets viennent UNIQUEMENT des variables d'environnement
+# du site Netlify (voir .env.example pour les noms) : jamais du code, jamais du dépôt.
+[functions]
+  directory = "netlify/functions"
+
+# ── Security headers (all pages) ────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options            = "SAMEORIGIN"
+    X-XSS-Protection           = "1; mode=block"
+    X-Content-Type-Options     = "nosniff"
+    Referrer-Policy            = "strict-origin-when-cross-origin"
+    Permissions-Policy         = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security  = "max-age=31536000; includeSubDomains"
+
+# ── Cache HTML (short) ───────────────────────────────────────
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+
+# ── Cache assets (long) ─────────────────────────────────────
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# ── PWA : service worker, manifeste, icônes, nouveautés ──────
+# Le service worker ne doit jamais rester en cache HTTP, sinon les mises à jour n'arrivent pas.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control          = "no-cache"
+    Service-Worker-Allowed = "/"
+    Content-Type           = "text/javascript; charset=utf-8"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+    Content-Type  = "application/manifest+json; charset=utf-8"
+
+[[headers]]
+  for = "/notifications.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# ── Centre de ressources (pages statiques générées par tools-build/build-resources.js) ──
+# Toujours revalidées : un article corrigé doit apparaître sans attendre. Les règles /* ci-dessous ne s'appliquent
+# PAS à ces pages : un fichier qui existe est servi avant toute redirection non forcée.
+[[headers]]
+  for = "/ressources/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/resources/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sitemap-ressources.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+# ── Fichiers qui ne doivent JAMAIS être servis comme pages publiques (code serveur, modules réservés, règles) ──
+# « force = true » : la règle s'applique même si le fichier existe dans le dossier publié.
+[[redirects]]
+  from   = "/netlify/*"
+  to     = "/index.html"
+  status = 404
+  force  = true
+
+[[redirects]]
+  from   = "/firestore.rules"
+  to     = "/index.html"
+  status = 404
+  force  = true
+
+[[redirects]]
+  from   = "/.env.example"
+  to     = "/index.html"
+  status = 404
+  force  = true
+
+# ── SPA fallback routing ─────────────────────────────────────
+[[redirects]]
+  from   = "/tools/*"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/privacy"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/terms"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/favoris"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/favorites"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/comparer"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/compare"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/offres"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/plans"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/historique"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/history"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200

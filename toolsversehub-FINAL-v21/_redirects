@@ -1,0 +1,14 @@
+# ToolsVerseHub — Netlify _redirects
+# SPA routing: all paths serve index.html
+
+# Fichiers jamais publics (code serveur, modules réservés, règles) : le « ! » force la règle même si le fichier existe
+/netlify/*        /index.html   404!
+/firestore.rules  /index.html   404!
+/.env.example     /index.html   404!
+
+/tools/*   /index.html   200
+/offres    /index.html   200
+/plans     /index.html   200
+/historique /index.html  200
+/history   /index.html   200
+/*         /index.html   200

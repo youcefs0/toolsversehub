@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "2026-12-installation",
+      "date": "2026-12-13",
+      "title": { "fr": "ToolsVerseHub s'installe comme une application", "en": "ToolsVerseHub can be installed as an app" },
+      "body": {
+        "fr": "Depuis un navigateur compatible, installez le site pour l'ouvrir en un clic. Une fois le site chargé, la plupart des outils fonctionnent aussi sans connexion. Aucun fichier n'est jamais envoyé : tout se passe dans votre navigateur.",
+        "en": "From a compatible browser, install the site to open it in one click. Once the site is loaded, most tools also work without a connection. No file is ever uploaded: everything happens in your browser."
+      }
+    },
+    {
+      "id": "2026-12-depot-fichiers",
+      "date": "2026-12-13",
+      "title": { "fr": "Dépôt de fichiers plus clair", "en": "Clearer file drop zones" },
+      "body": {
+        "fr": "Chaque zone de dépôt indique les formats acceptés et la taille maximale, et explique précisément pourquoi un fichier est refusé. Les traitements vidéo en temps réel affichent leur progression et peuvent être annulés.",
+        "en": "Every drop zone shows the accepted formats and the maximum size, and explains exactly why a file is refused. Real-time video processing shows its progress and can be cancelled."
+      }
+    },
+    {
+      "id": "2026-12-recherche-favoris",
+      "date": "2026-12-13",
+      "title": { "fr": "Recherche plus intelligente et favoris", "en": "Smarter search and favorites" },
+      "body": {
+        "fr": "La recherche comprend les accents, les synonymes et les petites fautes de frappe. Ajoutez un outil à vos favoris avec le cœur : la liste reste dans votre navigateur.",
+        "en": "Search understands accents, synonyms and small typos. Add a tool to your favorites with the heart: the list stays in your browser."
+      },
+      "url": "/favoris"
+    }
+  ]
+}

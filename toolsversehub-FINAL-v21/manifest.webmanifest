@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "ToolsVerseHub",
+  "short_name": "ToolsVerse",
+  "description": "Plus de 300 outils gratuits (PDF, images, vidéo, développeur, SEO) qui s'exécutent dans votre navigateur.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fefdfb",
+  "theme_color": "#fefdfb",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Rechercher un outil", "short_name": "Rechercher", "url": "/?focus=search", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Mes favoris", "short_name": "Favoris", "url": "/favoris", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
