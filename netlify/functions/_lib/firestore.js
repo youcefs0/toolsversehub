@@ -6,28 +6,22 @@
    ════════════════════════════════════════════════════════════ */
 const crypto = require('crypto');
 const { env, HttpError, endpoint, projectId } = require('./env');
+const { parsePrivateKey, parseClientEmail } = require('./gkey');
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 let tokenCache = { token: '', until: 0 };
 
 const b64url = b => Buffer.from(b).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 
-/** Accepte une clé PEM (avec \n littéraux ou vrais retours à la ligne) ou le corps base64 seul. */
-function privateKeyPem() {
-  let k = env('FIREBASE_PRIVATE_KEY').replace(/^"|"$/g, '').replace(/\\n/g, '\n');
-  if (!/-----BEGIN/.test(k)) {
-    const body = k.replace(/\s+/g, '');
-    k = '-----BEGIN PRIVATE KEY-----\n' + (body.match(/.{1,64}/g) || []).join('\n') + '\n-----END PRIVATE KEY-----\n';
-  }
-  return k;
-}
+/** Clé PEM du compte de service, extraite de la variable Netlify quelle que soit la façon dont elle a été collée (voir gkey.js). */
+function privateKeyPem() { return parsePrivateKey(env('FIREBASE_PRIVATE_KEY')).pem; }
 
 async function accessToken() {
   const now = Date.now();
   if (tokenCache.token && tokenCache.until > now + 60000) return tokenCache.token;
   const iat = Math.floor(now / 1000);
   const url = endpoint('TVH_TOKEN_URL', TOKEN_URL);
-  const claims = { iss: env('FIREBASE_CLIENT_EMAIL'), scope: 'https://www.googleapis.com/auth/datastore', aud: url, iat, exp: iat + 3600 };
+  const claims = { iss: parseClientEmail(env('FIREBASE_CLIENT_EMAIL')).email, scope: 'https://www.googleapis.com/auth/datastore', aud: url, iat, exp: iat + 3600 };
   const unsigned = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64url(JSON.stringify(claims));
   let sig;
   try { sig = crypto.sign('RSA-SHA256', Buffer.from(unsigned), privateKeyPem()); }

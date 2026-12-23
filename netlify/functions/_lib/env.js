@@ -4,6 +4,8 @@
    AUCUNE valeur secrète ici : tout vient des variables d'environnement Netlify.
    ════════════════════════════════════════════════════════════ */
 
+const { parsePrivateKey, parseClientEmail } = require('./gkey');
+
 // Le mode TEST du dépôt (simulateurs locaux) n'est JAMAIS activé sur Netlify : la variable n'y existe pas.
 const LOCAL_TEST = () => process.env.TVH_TEST_MODE === '1';
 
@@ -34,7 +36,10 @@ function wrap(handler) {
     try {
       return await handler(event, context || {});
     } catch (err) {
-      if (err instanceof HttpError) return json(err.status, { error: err.code });
+      if (err instanceof HttpError) {
+        if (err.status >= 500) console.error('[fn] refus ' + err.status + ' ' + err.code);          // la cause apparaît dans les journaux Netlify (code seul)
+        return json(err.status, { error: err.code });
+      }
       console.error('[fn] erreur interne :', (err && err.code) || (err && err.name) || 'inconnue');
       return json(500, { error: 'server_error' });
     }
@@ -104,8 +109,12 @@ function billingConfig() {
   else if (!/^(sk|rk)_test_[A-Za-z0-9]+$/.test(key)) problems.push('STRIPE_SECRET_KEY:cle_de_test_obligatoire');
   if (!/^whsec_[A-Za-z0-9]+$/.test(env('STRIPE_WEBHOOK_SECRET'))) problems.push('STRIPE_WEBHOOK_SECRET');
   Object.keys(PRICE_VARS).forEach(n => { if (!/^price_[A-Za-z0-9]+$/.test(env(n))) problems.push(n); });
-  if (!env('FIREBASE_CLIENT_EMAIL')) problems.push('FIREBASE_CLIENT_EMAIL');
-  if (!env('FIREBASE_PRIVATE_KEY')) problems.push('FIREBASE_PRIVATE_KEY');
+  const mail = parseClientEmail(env('FIREBASE_CLIENT_EMAIL'));                   // noms et catégories seulement : jamais une valeur
+  if (mail.problem === 'absent') problems.push('FIREBASE_CLIENT_EMAIL');
+  else if (mail.problem) problems.push('FIREBASE_CLIENT_EMAIL:' + mail.problem);
+  const pk = parsePrivateKey(env('FIREBASE_PRIVATE_KEY'));
+  if (pk.problem === 'absente') problems.push('FIREBASE_PRIVATE_KEY');
+  else if (pk.problem) problems.push('FIREBASE_PRIVATE_KEY:' + pk.problem);
   if (!(env('SITE_URL') || env('URL'))) problems.push('SITE_URL');
   return { ok: problems.length === 0, mode: 'test', problems };
 }
